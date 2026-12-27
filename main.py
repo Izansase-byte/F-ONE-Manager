@@ -1,12 +1,16 @@
+import random
+
 from rich.console import Console
 
 import data
 import interface
 import models
-from classes import Circuit
+import race
+from classes import Circuit, Driver
 
-current_round = 1
+current_round = 0
 season = 1
+selected_team = 0
 
 console = Console()
 
@@ -17,11 +21,44 @@ calendar = [
     Circuit("Arabia Saudi", 62, 100.34),
 ]
 
-names = ["Aston Martin","Ferrari","Williams","Mercedes","Red Bull"]
-drivers1 = ["Fernando Alonso","Lewis Hamilton","Carlos Sainz","Kimi Antonelli","Max Verstappen"]
-drivers2 = ["Lance Stroll","Charles Leclerc","Kevin Bread","George Rusell","Checo Perez"]
+names = ["Aston Martin", "Ferrari", "Williams", "Mercedes", "Red Bull"]
+drivers1 = [
+    "Fernando Alonso",
+    "Lewis Hamilton",
+    "Carlos Sainz",
+    "Kimi Antonelli",
+    "Max Verstappen",
+]
+drivers2 = [
+    "Lance Stroll",
+    "Charles Leclerc",
+    "Kevin Bread",
+    "George Rusell",
+    "Checo Perez",
+]
 
-teams = data.create_teams(names, drivers1, drivers2)
+drivers_1 = []
+drivers_2 = []
+
+for i in range(len(drivers1)):
+    drivers_1.append(
+        Driver(
+            drivers1[i],
+            random.uniform(0, 1.0),
+            random.uniform(0, 1.0),
+            random.randint(100000, 5000000),
+        )
+    )
+    drivers_2.append(
+        Driver(
+            drivers2[i],
+            random.uniform(0, 1.0),
+            random.uniform(0, 1.0),
+            random.randint(100000, 5000000),
+        )
+    )
+
+teams = data.create_teams(names, drivers_1, drivers_2)
 
 while True:
     interface.print_menu(current_round, season, calendar, console)
@@ -30,14 +67,18 @@ while True:
 
     match option:
         case "1":
-            x = models.race_sim(teams,calendar[current_round])
-            current_round += 1
+            if current_round < len(calendar):
+                laps, standings = race.run_race(
+                    teams, calendar[current_round]
+                )
+
+                current_round += 1
 
         case "2":
-            interface.print_positions(teams,console)
+            interface.print_positions(teams, console)
 
         case "3":
-            interface.print_calendar(calendar,console)
+            interface.print_calendar(calendar, console)
 
-        case"4":
+        case "4":
             break

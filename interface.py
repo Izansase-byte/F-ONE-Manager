@@ -38,7 +38,7 @@ def print_positions(teams, console):
 def print_menu(current_round, current_season, calendar, console):
     console.print("F-ONE MANAGER")
     console.print("Season: ", current_season)
-    console.print("Round: ", current_round, "/", len(calendar))
+    console.print("Round: ", current_round + 1, "/", len(calendar))
     console.print("Next round: ", calendar[current_round])
     console.print("1. Next race")
     console.print("2. Championship Standings")

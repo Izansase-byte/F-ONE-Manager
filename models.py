@@ -72,6 +72,14 @@ def championship(teams: list[classes.Team]):
 
 def assign_points(teams: list[classes.Team], standings: list):
     POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
-    for position, (name, time) in enumerate(standings):
-        if position >= 10:
-            points = POINTS[position]
+
+    drivers = {}
+
+    for team in teams:
+        drivers[team.driver_1.name] = team.driver_1
+        drivers[team.driver_2.name] = team.driver_2
+    
+    for position, (name, time) in enumerate(standings[:10]):
+        drivers[name].points += POINTS[position]
+
+    return drivers
