@@ -24,7 +24,7 @@ def test_lap_sim():
     
     track1 = Circuit("Spa",70,87.5)
 
-    x = (lap_sim(teams[0],track1,2))
+    x = (lap_sim(teams[0],track1))
 
     random.seed(2)
     

@@ -5,36 +5,21 @@ import classes
 
 def lap_sim(team: classes.Team, track: classes.Circuit):
     car_capacity = (
-        team.team_car.aerodynamics
-        + team.team_car.chassis
-        + team.team_car.engine
+        team.team_car.aerodynamics + team.team_car.chassis + team.team_car.engine
     ) / 3
 
     time_1 = (
-        track.base_lap_time
-        - car_capacity
-        - team.driver_1.skill
-        + random.gauss(0, 0.3)
+        track.base_lap_time - car_capacity - team.driver_1.skill + random.gauss(0, 0.3)
     )
 
     time_2 = (
-        track.base_lap_time
-        - car_capacity
-        - team.driver_2.skill
-        + random.gauss(0, 0.3)
+        track.base_lap_time - car_capacity - team.driver_2.skill + random.gauss(0, 0.3)
     )
 
-    return (
-        [team.driver_1.name, time_1],
-        [team.driver_2.name, time_2]
-    )
+    return ([team.driver_1.name, time_1], [team.driver_2.name, time_2])
 
 
-def race_sim(
-    teams: list[classes.Team],
-    track: classes.Circuit,
-    x=None
-):
+def race_sim(teams: list[classes.Team], track: classes.Circuit, x=None):
     if x is not None:
         random.seed(x)
 
@@ -55,14 +40,9 @@ def race_sim(
             for name, time in team_lap:
                 result[name] += time
 
-        total_lap_times.append(
-            [lap_number + 1, lap_times]
-        )
+        total_lap_times.append([lap_number + 1, lap_times])
 
-    final_result = sorted(
-        result.items(),
-        key=lambda driver: driver[1]
-    )
+    final_result = sorted(result.items(), key=lambda driver: driver[1])
 
     return total_lap_times, final_result
 
@@ -72,38 +52,26 @@ def championship(teams: list[classes.Team]):
     team_championship = {}
 
     for team in teams:
-        team.points = (
-            team.driver_1.points
-            + team.driver_2.points
-        )
+        team.points = team.driver_1.points + team.driver_2.points
 
-        driver_championship[team.driver_1.name] = (
-            team.driver_1.points
-        )
-        driver_championship[team.driver_2.name] = (
-            team.driver_2.points
-        )
+        driver_championship[team.driver_1.name] = team.driver_1.points
+        driver_championship[team.driver_2.name] = team.driver_2.points
 
         team_championship[team.name] = team.points
 
     driver_championship = sorted(
-        driver_championship.items(),
-        key=lambda driver: driver[1],
-        reverse=True
+        driver_championship.items(), key=lambda driver: driver[1], reverse=True
     )
 
     team_championship = sorted(
-        team_championship.items(),
-        key=lambda team: team[1],
-        reverse=True
+        team_championship.items(), key=lambda team: team[1], reverse=True
     )
 
     return team_championship, driver_championship
 
-def assign_points(teams: list[classes.Team],standings: list):
-    POINTS = [25,18,15,12,10,8,6,4,2,1]
-    for position,(name, time) in enumerate(standings):
+
+def assign_points(teams: list[classes.Team], standings: list):
+    POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+    for position, (name, time) in enumerate(standings):
         if position >= 10:
             points = POINTS[position]
-            
-        

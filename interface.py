@@ -4,8 +4,7 @@ from rich.table import Table
 import models
 
 
-def print_positions(teams):
-    console = Console()
+def print_positions(teams,console):
 
     team_standings, driver_standings = models.championship(teams)
 
@@ -40,3 +39,12 @@ def print_positions(teams):
     console.print(table_1)
     console.print(table_2)
 
+def print_menu(current_round,current_season,calendar,console):
+    console.print("F-ONE MANAGER")
+    console.print("Season: ",current_season)
+    console.print("Round: ",current_round,"/",len(calendar))
+    console.print("Next round: ",calendar[current_round])
+    console.print("1. Next race")
+    console.print("2. Championship Standings")
+    console.print("3. Calendar")
+    console.print("4. Exit")
