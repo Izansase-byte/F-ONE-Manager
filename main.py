@@ -68,9 +68,7 @@ while True:
     match option:
         case "1":
             if current_round < len(calendar):
-                laps, standings = race.run_race(
-                    teams, calendar[current_round]
-                )
+                laps, standings = race.run_race(teams, calendar[current_round])
 
                 current_round += 1
 
