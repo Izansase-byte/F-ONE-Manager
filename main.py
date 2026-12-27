@@ -5,7 +5,7 @@ import interface
 import models
 from classes import Circuit
 
-current_round = 0
+current_round = 1
 season = 1
 
 console = Console()
@@ -17,9 +17,9 @@ calendar = [
     Circuit("Arabia Saudi", 62, 100.34),
 ]
 
-names = []
-drivers1 = []
-drivers2 = []
+names = ["Aston Martin","Ferrari","Williams","Mercedes","Red Bull"]
+drivers1 = ["Fernando Alonso","Lewis Hamilton","Carlos Sainz","Kimi Antonelli","Max Verstappen"]
+drivers2 = ["Lance Stroll","Charles Leclerc","Kevin Bread","George Rusell","Checo Perez"]
 
 teams = data.create_teams(names, drivers1, drivers2)
 
@@ -30,4 +30,14 @@ while True:
 
     match option:
         case "1":
-            models.race_sim(teams,calendar[current_round])
+            x = models.race_sim(teams,calendar[current_round])
+            current_round += 1
+
+        case "2":
+            interface.print_positions(teams,console)
+
+        case "3":
+            interface.print_calendar(calendar,console)
+
+        case"4":
+            break
