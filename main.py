@@ -7,7 +7,7 @@ import data
 import interface
 import race
 from classes import Circuit, Driver
-from models import rival_upgrade_track
+from models import championship, rival_upgrade_track
 
 current_round = 0
 season = 1
@@ -142,3 +142,5 @@ while True:
             selected_team = interface.print_upgrades(selected_team, console)
         case "5":
             break
+
+    
