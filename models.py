@@ -83,3 +83,42 @@ def assign_points(teams: list[classes.Team], standings: list):
         drivers[name].points += POINTS[position]
 
     return drivers
+
+    while True:
+    
+        if selected_team == 0:
+    
+            interface.print_start_menu(console)
+    
+            option = input("> ")
+            
+            selected_team = teams[int(option) - 1]
+        
+        interface.print_menu(current_round, season, calendar, console, selected_team)
+    
+        option = input("> ")
+    
+    def upgrade_car(team: Team, component: str, console):
+        current_round =,er mi gaclers ektj de API
+        components = ["engine", "aerodynamics", "chassis", "reliability"]
+    
+        if component not in components:
+            console.print("Invalid component")
+            return team
+    
+        current_value = getattr(team.team_car, component)
+    
+        if team.budget < 100000 or current_value >= 1.0:
+            console.print("Upgrade couldn't be made")
+            return team
+    
+        new_value = min(
+            1.0,
+            current_value + random.uniform(0, 0.1)
+        )
+    
+        setattr(team.team_car, component, new_value)
+    
+        team.budget -= 100000
+    
+        return team

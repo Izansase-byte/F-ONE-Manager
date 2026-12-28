@@ -37,6 +37,7 @@ def print_positions(teams, console):
 def print_menu(current_round, current_season, calendar, console,selected_team:Team):
     x = calendar[current_round]
     console.print("F-ONE MANAGER")
+    console.print("Budget:",selected_team.budget)
     console.print("Current team:",selected_team.name)
     console.print("Season:", current_season)
     console.print("Round:", current_round + 1 , "/", len(calendar))
@@ -97,3 +98,4 @@ def print_start_menu(console):
     console.print("3. Williams")
     console.print("4. Mercedes")
     console.print("5. Red Bull")
+    

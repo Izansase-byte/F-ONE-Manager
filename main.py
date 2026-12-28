@@ -45,7 +45,7 @@ for i in range(len(drivers1)):
             drivers1[i],
             random.uniform(0, 1.0),
             random.uniform(0, 1.0),
-            random.randint(100000, 5000000),
+            random.randint(100000, 250000),
         )
     )
     drivers_2.append(
@@ -58,7 +58,6 @@ for i in range(len(drivers1)):
     )
 
 teams = data.create_teams(names, drivers_1, drivers_2)
-
 
 
 while True:
@@ -78,7 +77,7 @@ while True:
     match option:
         case "1":
             if current_round < len(calendar):
-                laps, standings = race.run_race(teams, calendar[current_round])
+                laps, standings,teams = race.run_race(teams, calendar[current_round],calendar)
                 current_round += 1
 
             else:
@@ -95,3 +94,4 @@ while True:
 
         case "4":
             break
+
