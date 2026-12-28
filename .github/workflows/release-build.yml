@@ -1,0 +1,181 @@
+name: Build release executables
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to package
+        required: true
+        default: v0.1.0-alpha
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-build.yml'
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name || 'v0.1.0-alpha' }}
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-2022, platform: windows, arch: x64}
+          - {runner: macos-15, platform: macOS, arch: arm64}
+          - {runner: macos-15-intel, platform: macOS, arch: x64}
+          - {runner: ubuntu-22.04, platform: linux, arch: x64}
+          - {runner: ubuntu-22.04-arm, platform: linux, arch: arm64}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: ${{ matrix.arch }}
+      - name: Install build dependencies
+        run: python -m pip install "rich==15.0.0" "pyinstaller==6.22.3"
+      - name: Build native terminal game
+        run: python -m PyInstaller --clean --noconfirm --onedir --name F-ONE-Manager main.py
+      - name: Add launchers, license notices and instructions
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          python - <<'PY'
+          import importlib.metadata as md
+          import os
+          import shutil
+          import sys
+          import urllib.request
+          from pathlib import Path
+
+          root = Path("dist/F-ONE-Manager")
+          shutil.copy2("LICENSE", root / "LICENSE")
+          notices = root / "Licenses"
+          notices.mkdir(exist_ok=True)
+          for package in ("rich", "markdown-it-py", "mdurl", "pygments", "pyinstaller", "altgraph"):
+              dist = md.distribution(package)
+              for f in dist.files or []:
+                  if any("license" in part.lower() or "copying" in part.lower() for part in f.parts):
+                      src = dist.locate_file(f)
+                      if src.is_file():
+                          dst = notices / package / Path(*f.parts[-2:])
+                          dst.parent.mkdir(parents=True, exist_ok=True)
+                          shutil.copy2(src, dst)
+
+          python_license = notices / "Python-LICENSE.txt"
+          candidates = [Path(sys.base_prefix) / "LICENSE.txt", Path(sys.base_prefix) / "LICENSE"]
+          for candidate in candidates:
+              if candidate.is_file():
+                  shutil.copy2(candidate, python_license)
+                  break
+          else:
+              version = ".".join(map(str, sys.version_info[:3]))
+              with urllib.request.urlopen(f"https://raw.githubusercontent.com/python/cpython/v{version}/LICENSE", timeout=30) as response:
+                  python_license.write_bytes(response.read())
+
+          platform = os.environ["PLATFORM"]
+          if platform == "macOS":
+              launcher = root / "Play F-ONE Manager.command"
+              launcher.write_text('#!/bin/sh\ncd -- "$(dirname -- "$0")" || exit 1\nexec ./F-ONE-Manager\n')
+              launcher.chmod(0o755)
+              instructions = "Double-click Play F-ONE Manager.command in Finder."
+          elif platform == "windows":
+              instructions = "Double-click F-ONE-Manager.exe."
+          else:
+              launcher = root / "Play-F-ONE-Manager.sh"
+              launcher.write_text('#!/bin/sh\ncd -- "$(dirname -- "$0")" || exit 1\nexec ./F-ONE-Manager\n')
+              launcher.chmod(0o755)
+              instructions = "Open a terminal in this folder and run ./F-ONE-Manager."
+          (root / "START HERE.txt").write_text(
+              "F-ONE Manager\n\n"
+              + instructions
+              + "\nExtract the whole archive first and keep all files together.\n"
+              + "Python is bundled; no Python or Rich installation is required.\n"
+              + "This is an alpha release, without a completed save/load system.\n"
+              + "This build is not signed/notarized by a trusted publisher.\n",
+              encoding="utf-8"
+          )
+          PY
+      - name: Smoke-test packaged game
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          import subprocess
+          from pathlib import Path
+          executable = Path("dist/F-ONE-Manager") / ("F-ONE-Manager.exe" if os.name == "nt" else "F-ONE-Manager")
+          result = subprocess.run([str(executable.resolve())], input="1\n1\n5\n", text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90, env={**os.environ, "PYTHONIOENCODING":"utf-8"})
+          print(result.stdout)
+          assert result.returncode == 0, f"Exit code {result.returncode}"
+          assert "Aston Martin" in result.stdout
+          assert "Round: 2 / 4" in result.stdout
+          PY
+      - name: Archive distribution
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir -p packages
+          name="F-ONE-Manager-${RELEASE_TAG}-${PLATFORM}-${ARCH}"
+          if [ "$PLATFORM" = macOS ]; then
+            ditto -c -k --keepParent dist/F-ONE-Manager "packages/$name.zip"
+          elif [ "$PLATFORM" = linux ]; then
+            tar -C dist -czf "packages/$name.tar.gz" F-ONE-Manager
+          else
+            python -c "import shutil; shutil.make_archive('packages/$name', 'zip', 'dist', 'F-ONE-Manager')"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.platform }}-${{ matrix.arch }}
+          path: packages/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Attach packages to GitHub release
+    needs: build
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          path: packages
+          merge-multiple: true
+      - name: Upload packages to existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
+          existing="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          shopt -s nullglob
+          files=(packages/*)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No packages were produced."
+            exit 1
+          fi
+          for package in "${files[@]}"; do
+            if printf '%s\n' "$existing" | grep -Fxq "$(basename "$package")"; then
+              echo "Already present: $package"
+            else
+              gh release upload "$RELEASE_TAG" "$package" --repo "$GITHUB_REPOSITORY"
+            fi
+          done
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
