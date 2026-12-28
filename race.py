@@ -1,5 +1,5 @@
 import models
-from classes import Circuit, Team
+from classes import Circuit
 
 
 def run_race(teams, circuit: Circuit):

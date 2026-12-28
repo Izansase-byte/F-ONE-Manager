@@ -4,7 +4,6 @@ from rich.console import Console
 
 import data
 import interface
-import models
 import race
 from classes import Circuit, Driver
 
@@ -60,8 +59,19 @@ for i in range(len(drivers1)):
 
 teams = data.create_teams(names, drivers_1, drivers_2)
 
+
+
 while True:
-    interface.print_menu(current_round, season, calendar, console)
+
+    if selected_team == 0:
+
+        interface.print_start_menu(console)
+
+        option = input("> ")
+        
+        selected_team = teams[int(option) - 1]
+    
+    interface.print_menu(current_round, season, calendar, console, selected_team)
 
     option = input("> ")
 
@@ -69,14 +79,19 @@ while True:
         case "1":
             if current_round < len(calendar):
                 laps, standings = race.run_race(teams, calendar[current_round])
-
                 current_round += 1
+
+            else:
+                console.print("Season completed!")
+
+                current_roand = 0
+                season += 1
 
         case "2":
             interface.print_positions(teams, console)
 
         case "3":
-            interface.print_calendar(calendar, console)
+            interface.print_calendar(calendar, console,current_round)
 
         case "4":
             break
