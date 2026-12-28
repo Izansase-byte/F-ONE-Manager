@@ -1,6 +1,8 @@
 import random
 
 import classes
+from data import Team
+import development
 
 
 def lap_sim(team: classes.Team, track: classes.Circuit):
@@ -83,23 +85,8 @@ def assign_points(teams: list[classes.Team], standings: list):
         drivers[name].points += POINTS[position]
 
     return drivers
-
-    while True:
     
-        if selected_team == 0:
-    
-            interface.print_start_menu(console)
-    
-            option = input("> ")
-            
-            selected_team = teams[int(option) - 1]
-        
-        interface.print_menu(current_round, season, calendar, console, selected_team)
-    
-        option = input("> ")
-    
-    def upgrade_car(team: Team, component: str, console):
-        current_round =,er mi gaclers ektj de API
+def upgrade_car(team: Team, component: str, console):
         components = ["engine", "aerodynamics", "chassis", "reliability"]
     
         if component not in components:
@@ -122,3 +109,22 @@ def assign_points(teams: list[classes.Team], standings: list):
         team.budget -= 100000
     
         return team
+
+
+def rival_upgrade_track(teams:list[Team],console):
+    for i in range(len(teams)):
+        team = teams[i]
+        if team.budget <= 400000:
+            x = random.randint(1,4)
+            if x == 1:
+                x = "aerodynamics"
+            if x == 2:
+                x = "chassis"
+            if x == 3:
+                x = "engine"
+            if x == 4:
+                x = "reliability"
+            team = development.upgrade_car(team,str(x),console)
+        teams[i] = team
+    return teams
+            

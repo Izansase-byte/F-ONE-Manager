@@ -4,6 +4,7 @@ from rich.table import Table
 
 import models
 from classes import Circuit, Team
+from development import upgrade_car
 
 
 def print_positions(teams, console):
@@ -45,7 +46,8 @@ def print_menu(current_round, current_season, calendar, console,selected_team:Te
     console.print("1. Next race")
     console.print("2. Championship Standings")
     console.print("3. Calendar")
-    console.print("4. Exit")
+    console.print("4. Upgrades")
+    console.print("5. Exit")
 
 
 def print_calendar(calendar, console, current_round):
@@ -98,4 +100,17 @@ def print_start_menu(console):
     console.print("3. Williams")
     console.print("4. Mercedes")
     console.print("5. Red Bull")
+
+def print_upgrades(team:Team,console):
+    console.print("Choose the new upgrade for 100K")
+    console.print("")
+    console.print("aerodynamics:", team.team_car.aerodynamics)
+    console.print("chassis:", team.team_car.chassis)
+    console.print("engine:", team.team_car.engine)
+    console.print("reliability:", team.team_car.reliability)
+
+    option = str(input("> "))
+    if option == "aerodynamics" or option == "chassis" or option == "engine" or option == "reliability":
+        team = upgrade_car(team,option,console)
+    return team
     

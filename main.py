@@ -4,6 +4,7 @@ from rich.console import Console
 
 import data
 import interface
+from models import rival_upgrade_track
 import race
 from classes import Circuit, Driver
 
@@ -38,6 +39,7 @@ drivers2 = [
 
 drivers_1 = []
 drivers_2 = []
+r = 0
 
 for i in range(len(drivers1)):
     drivers_1.append(
@@ -67,6 +69,8 @@ while True:
         interface.print_start_menu(console)
 
         option = input("> ")
+
+        r = int(option)
         
         selected_team = teams[int(option) - 1]
     
@@ -85,6 +89,7 @@ while True:
 
                 current_roand = 0
                 season += 1
+            teams = rival_upgrade_track(teams,console)
 
         case "2":
             interface.print_positions(teams, console)
@@ -92,6 +97,10 @@ while True:
         case "3":
             interface.print_calendar(calendar, console,current_round)
 
-        case "4":
+        case "4":  
+            selected_team = interface.print_upgrades(selected_team,console)
+            teams[r] = selected_team
+        case "5":
             break
 
+    
