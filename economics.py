@@ -15,7 +15,6 @@ def race_eco(teams:list[Team],calendar,results):
         x = teams[i]
         x.budget -= int((x.driver_1.salary / len(calendar)) + (x.driver_2.salary / len(calendar)))
         for i in range(len(teams) * 2):
-            print(i)
             if results[i][0] == x.driver_1.name: 
                 moni1 = money[i]
             elif results[i][0] == x.driver_2.name:
